@@ -13,8 +13,40 @@ from langchain_core.tools import tool
 from mysql.connector import Error, connect
 
 from app.api.monitor import monitor
+from app.tools.sql_guard import SqlGuardError, check_readonly_sql, check_table_name
 
 load_dotenv()
+
+# 二次开发新增：结果上限与执行超时
+# 原实现会把查询结果全部拼成文本交给模型，几万行数据会直接撑爆上下文、浪费 token
+MAX_RESULT_ROWS = int(os.getenv("DB_MAX_RESULT_ROWS", "200"))
+MAX_RESULT_CHARS = int(os.getenv("DB_MAX_RESULT_CHARS", "8000"))
+# MySQL 会话级查询超时（毫秒），防止慢查询长期占用连接
+MAX_EXECUTION_MS = int(os.getenv("DB_MAX_EXECUTION_MS", "5000"))
+
+
+def format_rows(columns, rows) -> str:
+    """把结果集转成 CSV 文本，并按行数、字符数截断；截断时明确告诉模型。"""
+    total = len(rows)
+    shown = rows[:MAX_RESULT_ROWS]
+    text = ",".join(columns) + "\n" + "\n".join(",".join(map(str, r)) for r in shown)
+    notes = []
+    if total > MAX_RESULT_ROWS:
+        notes.append(f"共 {total} 行，仅返回前 {MAX_RESULT_ROWS} 行，请用 WHERE / GROUP BY / LIMIT 缩小范围")
+    if len(text) > MAX_RESULT_CHARS:
+        text = text[:MAX_RESULT_CHARS]
+        notes.append(f"结果超过 {MAX_RESULT_CHARS} 字符已截断")
+    if notes:
+        text += "\n[提示] " + "；".join(notes)
+    return text
+
+
+def fetch_table_names(config) -> set[str]:
+    """读取真实表名，作为表名白名单。"""
+    with connect(**config) as conn:
+        with conn.cursor() as cursor:
+            cursor.execute("SHOW TABLES")
+            return {row[0] for row in cursor.fetchall()}
 
 
 # 集中读取数据库配置，后续三个工具都复用这份连接参数
@@ -33,7 +65,8 @@ def get_db_config():
         "database": os.getenv("MYSQL_DATABASE"),
         "charset": os.getenv("MYSQL_CHARSET", "utf8mb4"),
         "collation": os.getenv("MYSQL_COLLATION", "utf8mb4_unicode_ci"),
-        "autocommit": True,
+        # 二次开发：原为 True。查询工具只读，不需要自动提交；即使防护被绕过，未提交的写入也会在连接关闭时回滚
+        "autocommit": False,
         "sql_mode": os.getenv("MYSQL_SQL_MODE", "TRADITIONAL"),
     }
 
@@ -124,10 +157,14 @@ def get_table_data(table_name) -> str:
 
     # 查询流程同样是：连接 -> cursor -> 执行 SQL -> 获取列信息和数据 -> 自动释放资源
     try:
+        # 二次开发：原实现把模型给的表名直接拼进 SQL（注入风险），改为先做白名单校验
+        try:
+            safe_name = check_table_name(table_name, fetch_table_names(config))
+        except SqlGuardError as e:
+            return f"查询被拒绝：{e}"
         with connect(**config) as conn:
             with conn.cursor() as cursor:
-                # 教程代码直接拼接表名，重点演示 Agent 查询链路；生产环境应改为白名单校验
-                sql = f"SELECT * FROM {table_name} LIMIT 100"
+                sql = f"SELECT * FROM `{safe_name}` LIMIT 100"
                 cursor.execute(sql)
 
                 # cursor.description 保存查询结果的列元信息
@@ -138,23 +175,9 @@ def get_table_data(table_name) -> str:
                     return f"数据表 {table_name} 暂无数据。"
 
                 # 只取每个列信息元组的第一个元素，也就是列名
-                # 例如：["id", "name", "age"]
                 columns = [desc[0] for desc in description]
-
-                # fetchall 返回表数据，形如：[(1, "张三", 18), (2, "李四", 20)]
                 rows = cursor.fetchall()
-
-                # 把每一行数据从元组转成 CSV 行文本
-                # 例如：(1, "张三", 18) -> "1,张三,18"
-                results = [",".join(map(str, row)) for row in rows]
-
-                # columns 组成 CSV 头部，rows 组成 CSV 数据体
-                # 最终返回：
-                # id,name,age
-                # 1,张三,18
-                header_str = ",".join(columns)
-                data_str = "\n".join(results)
-                return f"{header_str}\n{data_str}"
+                return format_rows(columns, rows)
     except Error as e:
         return f"查询出现异常：{str(e)}"
 
@@ -188,28 +211,25 @@ def execute_sql_query(query) -> str:
     # 自定义查询和 get_table_data 的结果处理逻辑一致：
     # 执行 SQL -> 读取 description 得到列名 -> fetchall 得到数据 -> 拼成 CSV 返回
     try:
+        # 二次开发：原实现只靠提示词约束模型“只写查询”，这里在工具层做语法树校验
+        # 被拦截的 SQL 直接拒绝并说明原因，不交给模型反复改写试探
+        try:
+            safe_query = check_readonly_sql(query, fetch_table_names(config))
+        except SqlGuardError as e:
+            monitor.report_tool(tool_name="SQL 只读防护拦截", args={"query": query, "reason": str(e)})
+            return f"查询被只读防护拒绝：{e}。只能执行单条 SELECT 查询，请不要尝试绕过。"
         with connect(**config) as conn:
             with conn.cursor() as cursor:
-                # 当前章节依赖提示词约束模型生成只读查询；生产环境建议在工具层限制 SELECT/SHOW
-                cursor.execute(query)
+                cursor.execute(f"SET SESSION MAX_EXECUTION_TIME = {MAX_EXECUTION_MS}")
+                cursor.execute(safe_query)
 
                 # 非查询类 SQL 没有结果集描述，这里统一返回提示，避免工具调用直接抛错给模型
                 description = cursor.description
                 if not description:
                     return f"执行自定义 SQL 语句没有查询结果，SQL 为：{query}"
-                # description => [("列1", ...), ("列2", ...)]
                 columns = [desc[0] for desc in description]
-
-                # rows => [(值1, 值2), (值1, 值2)]
                 rows = cursor.fetchall()
-
-                # 每行元组统一转为逗号分隔文本，便于模型读取和后续整理
-                results = [",".join(map(str, row)) for row in rows]
-
-                # 第一行是列名，后续是查询数据
-                header_str = ",".join(columns)
-                data_str = "\n".join(results)
-                return f"{header_str}\n{data_str}"
+                return format_rows(columns, rows)
     except Error as e:
         return f"查询出现异常：{str(e)}"
 
