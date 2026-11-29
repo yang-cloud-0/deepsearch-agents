@@ -1,7 +1,8 @@
 """路由评测的判分逻辑与题目文件本身的检查（不调用模型）。"""
+import asyncio
 from types import SimpleNamespace
 
-from evals.routing_eval import SUBAGENT_NAMES, RoutingResult, extract_subagent_calls, load_questions, summarize
+from evals.routing_eval import SUBAGENT_NAMES, RoutingResult, extract_subagent_calls, load_questions, run_one, summarize
 
 
 def test_question_file_is_valid():
@@ -38,3 +39,15 @@ def test_extract_subagent_calls_from_stream_chunk():
     assert extract_subagent_calls({"model": {"messages": [msg]}}) == ["数据库查询助手"]
     assert extract_subagent_calls({"tools": {"messages": [msg]}}) == []
     assert extract_subagent_calls({"model": None}) == []
+
+
+def test_run_one_times_out_waiting_for_model():
+    class SlowAgent:
+        async def astream(self, *_args, **kwargs):
+            assert kwargs["stream_mode"] == "updates"
+            await asyncio.sleep(1)
+            yield {}
+
+    result = asyncio.run(run_one(SlowAgent(), load_questions()[0], recursion_limit=40, timeout=0.01))
+    assert result.error == "TimeoutError"
+    assert not result.exact

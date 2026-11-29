@@ -27,6 +27,8 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import math
+import sys
 import time
 from collections import Counter
 from dataclasses import asdict, dataclass, field
@@ -173,36 +175,49 @@ def build_eval_agent():
     )
 
 
-async def run_one(agent, q: dict, recursion_limit: int) -> RoutingResult:
+async def run_one(agent, q: dict, recursion_limit: int, timeout: float) -> RoutingResult:
     r = RoutingResult(q["id"], q["question"], q["expected"])
     t0 = time.monotonic()
     try:
-        async for chunk in agent.astream(
-            {"messages": [{"role": "user", "content": q["question"]}]},
-            config={"recursion_limit": recursion_limit},
-        ):
-            r.called += extract_subagent_calls(chunk)
+        async with asyncio.timeout(timeout):
+            async for chunk in agent.astream(
+                {"messages": [{"role": "user", "content": q["question"]}]},
+                config={"recursion_limit": recursion_limit},
+                stream_mode="updates",
+            ):
+                r.called += extract_subagent_calls(chunk)
     except Exception as e:  # 单题失败不影响整轮评测
-        r.error = f"{type(e).__name__}: {str(e)[:160]}"
+        r.error = type(e).__name__
     r.seconds = round(time.monotonic() - t0, 1)
     return r
 
 
 async def main_async(args) -> int:
     only = [x.strip() for x in args.only.split(",") if x.strip()] or None
+    questions = load_questions(only)
+    unknown = set(only or []) - {q["id"] for q in questions}
+    if unknown or not questions:
+        print("未知评测题号：" + "、".join(sorted(unknown)) if unknown else "没有选中评测题", file=sys.stderr)
+        return 2
     agent = build_eval_agent()
     results = []
-    for q in load_questions(only):
-        r = await run_one(agent, q, args.recursion_limit)
+    for q in questions:
+        r = await run_one(agent, q, args.recursion_limit, args.timeout)
         print(f"[{r.id}] expected={r.expected} called={r.called} exact={r.exact}", flush=True)
         results.append(r)
     RESULTS_DIR.mkdir(exist_ok=True)
     out = RESULTS_DIR / f"{args.tag}.json"
+    summary = summarize(results)
+    valid = summary["errors"] == 0
     out.write_text(json.dumps({
-        "tag": args.tag, "date": time.strftime("%Y-%m-%d %H:%M"),
-        "summary": summarize(results),
+        "tag": args.tag, "date": time.strftime("%Y-%m-%d %H:%M"), "valid": valid,
+        "settings": {"recursion_limit": args.recursion_limit, "timeout_seconds": args.timeout},
+        "summary": summary,
         "results": [asdict(r) | {"exact": r.exact, "extra": r.extra, "missing": r.missing} for r in results],
     }, ensure_ascii=False, indent=2), encoding="utf-8")
+    if not valid:
+        print(f"评测未完成：{summary['errors']}/{summary['questions']} 题执行报错。诊断已写入 {out}。", file=sys.stderr)
+        return 2
     print("\n" + format_table(results) + f"\n\nsaved to {out}")
     return 0
 
@@ -212,7 +227,11 @@ def main() -> int:
     p.add_argument("--tag", required=True)
     p.add_argument("--only", default="")
     p.add_argument("--recursion-limit", type=int, default=40)
-    return asyncio.run(main_async(p.parse_args()))
+    p.add_argument("--timeout", type=float, default=180, help="每道题的总时限（秒）")
+    args = p.parse_args()
+    if not math.isfinite(args.timeout) or args.timeout <= 0 or args.recursion_limit < 1:
+        p.error("--timeout 和 --recursion-limit 必须是有限正数")
+    return asyncio.run(main_async(args))
 
 
 if __name__ == "__main__":
