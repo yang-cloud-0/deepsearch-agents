@@ -7,6 +7,7 @@ WebSocket 长连接。HTTP 接口只做轻量调度，真正的 DeepAgents 执�
 """
 
 import asyncio
+import re
 import shutil
 import uuid
 from contextlib import asynccontextmanager
@@ -69,6 +70,23 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+_SAFE_ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+
+
+def safe_thread_id(thread_id: str) -> str:
+    """二次开发：thread_id 会被拼进目录名，必须限制字符集，防止 ../ 路径穿越。"""
+    if not thread_id or not _SAFE_ID.match(thread_id):
+        raise HTTPException(status_code=400, detail="非法的 thread_id")
+    return thread_id
+
+
+def safe_filename(name: str) -> str:
+    """二次开发：只接受纯文件名，拒绝带目录的上传文件名（如 ../../app/agent/llm.py）。"""
+    if not name or "/" in name or "\\" in name or name in {".", ".."}:
+        raise HTTPException(status_code=400, detail=f"非法的文件名：{name!r}")
+    return name
 
 
 class TaskRequest(BaseModel):
@@ -157,12 +175,12 @@ async def upload_files(files: List[UploadFile] = File(...), thread_id: str = For
         thread_id (str): 关联的任务会话 ID。
     """
     # 上传文件先按会话隔离保存，避免不同任务读取到彼此的附件
-    target_dir = updated_dir / f"session_{thread_id}"
+    target_dir = updated_dir / f"session_{safe_thread_id(thread_id)}"
     target_dir.mkdir(parents=True, exist_ok=True)
 
     saved_files = []
     for file in files:
-        file_path = target_dir / file.filename
+        file_path = target_dir / safe_filename(file.filename)
         # 直接复制文件流，避免大文件一次性读入内存
         with file_path.open("wb") as buffer:
             shutil.copyfileobj(file.file, buffer)
