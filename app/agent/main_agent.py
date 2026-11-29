@@ -7,6 +7,7 @@ session_id 创建独立工作目录，并把工具调用、子智能体调用和
 """
 
 import asyncio
+import os
 import shutil
 from pathlib import Path
 
@@ -41,6 +42,12 @@ main_agent = create_deep_agent(
     checkpointer=InMemorySaver(),
     subagents=[database_query_agent, network_search_agent, knowledge_base_agent],
 )
+
+# 二次开发：执行上限。原实现没有任何上限，模型陷入“搜索 → 再搜索”循环时会一直消耗 token
+# recursion_limit 限制图的总步数（LangGraph 超限抛 GraphRecursionError）；
+# AGENT_TIMEOUT_SECONDS 限制一次任务的总耗时
+RECURSION_LIMIT = int(os.getenv("AGENT_RECURSION_LIMIT", "80"))
+TASK_TIMEOUT_SECONDS = float(os.getenv("AGENT_TIMEOUT_SECONDS", "600"))
 
 # 当前文件位于 app/agent/main_agent.py，parents[1] 即 app 目录
 project_root_path = Path(__file__).parents[1].resolve()
@@ -93,7 +100,7 @@ async def run_deep_agent(task_query, session_id):
     monitor.report_session_dir(session_dir_str)
 
     # checkpointer 依赖 thread_id 区分会话记忆；同一 session_id 会复用同一条执行上下文
-    config = {"configurable": {"thread_id": session_id}}
+    config = {"configurable": {"thread_id": session_id}, "recursion_limit": RECURSION_LIMIT}
 
     # 工作环境指令是运行时动态补充的，约束模型只在当前会话目录读写文件
     path_instruction = f"""
@@ -110,38 +117,41 @@ async def run_deep_agent(task_query, session_id):
 
     try:
         # astream 会持续产出模型节点、工具节点和子智能体节点的状态片段
-        async for chunk in main_agent.astream(
-            {"messages": [{"role": "user", "content": task_query + path_instruction}]},
-            config=config,
-        ):
-            # chunk 形如 {"model": {"messages": [...]}}，这里主要关心模型最新消息
-            for node_name, state in chunk.items():
-                if not state or "messages" not in state:
-                    continue
-                messages = state["messages"]
-                if messages and isinstance(messages, list):
-                    last_msg = messages[-1]
-                    if node_name == "model":
-                        if last_msg.tool_calls:
-                            # DeepAgents 调用子智能体时，本质上会产生名为 task 的工具调用
-                            for tool_call in last_msg.tool_calls:
-                                if tool_call["name"] == "task":
-                                    # 子智能体调用单独上报，前端可以展示“正在调用哪个专家助手”
-                                    monitor.report_assistant(
-                                        tool_call["args"]["subagent_type"],
-                                        {
-                                            "description": tool_call["args"][
-                                                "description"
-                                            ]
-                                        },
-                                    )
-                        elif last_msg.content:
-                            # 模型没有继续调用工具时，最新文本内容就是本轮可反馈给前端的结果
-                            print(
-                                f"主智能体执行结果，最终结果：{last_msg.content[:100]}"
-                            )
-                            monitor.report_task_result(last_msg.content)
+        async with asyncio.timeout(TASK_TIMEOUT_SECONDS):
+            async for chunk in main_agent.astream(
+                {"messages": [{"role": "user", "content": task_query + path_instruction}]},
+                config=config,
+            ):
+                # chunk 形如 {"model": {"messages": [...]}}，这里主要关心模型最新消息
+                for node_name, state in chunk.items():
+                    if not state or "messages" not in state:
+                        continue
+                    messages = state["messages"]
+                    if messages and isinstance(messages, list):
+                        last_msg = messages[-1]
+                        if node_name == "model":
+                            if last_msg.tool_calls:
+                                # DeepAgents 调用子智能体时，本质上会产生名为 task 的工具调用
+                                for tool_call in last_msg.tool_calls:
+                                    if tool_call["name"] == "task":
+                                        # 子智能体调用单独上报，前端可以展示“正在调用哪个专家助手”
+                                        monitor.report_assistant(
+                                            tool_call["args"]["subagent_type"],
+                                            {
+                                                "description": tool_call["args"][
+                                                    "description"
+                                                ]
+                                            },
+                                        )
+                            elif last_msg.content:
+                                # 模型没有继续调用工具时，最新文本内容就是本轮可反馈给前端的结果
+                                print(
+                                    f"主智能体执行结果，最终结果：{last_msg.content[:100]}"
+                                )
+                                monitor.report_task_result(last_msg.content)
 
+    except TimeoutError:
+        monitor._emit("error", f"任务执行超过 {TASK_TIMEOUT_SECONDS:.0f} 秒，已终止")
     except asyncio.CancelledError:
         monitor.report_task_cancelled()
         raise
