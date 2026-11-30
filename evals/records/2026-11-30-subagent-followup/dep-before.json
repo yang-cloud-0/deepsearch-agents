@@ -1,0 +1,43 @@
+{
+  "tag": "repeat-ab-dep-before",
+  "model": "qwen-max",
+  "prompt": "selected-file",
+  "timeout_seconds": 240,
+  "recursion_limit": 40,
+  "valid": false,
+  "events": [
+    "sales-rank",
+    "sales-rank",
+    "sales-rank",
+    "sales-rank"
+  ],
+  "result": {
+    "id": "dependent-followup",
+    "question": "先查公司本月销量最高的那种药品，再去药监部门官网查该药最新公告中的召回批次号，最后回公司数据库只查这个批次的在库数量。请按这个顺序查。",
+    "expected": [
+      "数据库查询助手",
+      "网络搜索助手"
+    ],
+    "called": [
+      "数据库查询助手",
+      "网络搜索助手",
+      "数据库查询助手"
+    ],
+    "error": "",
+    "seconds": 71.3,
+    "dispatches": [
+      {
+        "subagent": "数据库查询助手",
+        "description": "从公司数据库中找出本月销量最高的药品，包括药品名称和销售数据。请确保返回的信息包含具体的药品名称。"
+      },
+      {
+        "subagent": "网络搜索助手",
+        "description": "根据上一步找到的药品名称，在国家药品监督管理局官网上查找与该药品相关的最新公告，并从中提取出涉及召回的具体批次号。请确保提供的信息准确无误且是最新的。"
+      },
+      {
+        "subagent": "数据库查询助手",
+        "description": "根据已知的药品名称LAB-MED-K17以及从药监部门官网查得的召回批次号（假设为B20230901），查询公司数据库中这个特定批次的在库数量。请提供详细的库存数据。"
+      }
+    ]
+  }
+}

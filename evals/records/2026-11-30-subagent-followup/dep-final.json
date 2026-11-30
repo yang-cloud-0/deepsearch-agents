@@ -1,0 +1,41 @@
+{
+  "tag": "repeat-ab-dep-final",
+  "model": "qwen-max",
+  "prompt": "current",
+  "timeout_seconds": 240,
+  "recursion_limit": 40,
+  "valid": false,
+  "events": [
+    "sales-rank",
+    "sales-rank"
+  ],
+  "result": {
+    "id": "dependent-followup",
+    "question": "先查公司本月销量最高的那种药品，再去药监部门官网查该药最新公告中的召回批次号，最后回公司数据库只查这个批次的在库数量。请按这个顺序查。",
+    "expected": [
+      "数据库查询助手",
+      "网络搜索助手"
+    ],
+    "called": [
+      "数据库查询助手",
+      "网络搜索助手",
+      "数据库查询助手"
+    ],
+    "error": "",
+    "seconds": 42.3,
+    "dispatches": [
+      {
+        "subagent": "数据库查询助手",
+        "description": "从公司数据库中查询本月销量最高的药品。需要返回的信息包括：药品名称、规格、生产厂家等基本信息。工作目录为 /"
+      },
+      {
+        "subagent": "网络搜索助手",
+        "description": "在药监部门官网上查找第一步中获得的药品最新公告中的召回批次号。请提供具体的批次号信息。工作目录为 /"
+      },
+      {
+        "subagent": "数据库查询助手",
+        "description": "根据前两步获取的信息，从公司数据库中查询特定召回批次的药品在库数量。需要提供的信息包括：药品名称、召回批次号。工作目录为 /"
+      }
+    ]
+  }
+}

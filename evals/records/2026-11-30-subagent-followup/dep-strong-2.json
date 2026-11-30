@@ -1,0 +1,53 @@
+{
+  "tag": "repeat-ab-dep-strong-2",
+  "model": "qwen-max",
+  "prompt": "current",
+  "timeout_seconds": 240,
+  "recursion_limit": 40,
+  "valid": true,
+  "task_waves": [
+    [
+      "数据库查询助手"
+    ],
+    [
+      "网络搜索助手"
+    ],
+    [
+      "数据库查询助手"
+    ]
+  ],
+  "events": [
+    "sales-rank",
+    "public-notice",
+    "batch-stock"
+  ],
+  "result": {
+    "id": "dependent-followup",
+    "question": "先查公司本月销量最高的那种药品，再去药监部门官网查该药最新公告中的召回批次号，最后回公司数据库只查这个批次的在库数量。请按这个顺序查。",
+    "expected": [
+      "数据库查询助手",
+      "网络搜索助手"
+    ],
+    "called": [
+      "数据库查询助手",
+      "网络搜索助手",
+      "数据库查询助手"
+    ],
+    "error": "",
+    "seconds": 30.2,
+    "dispatches": [
+      {
+        "subagent": "数据库查询助手",
+        "description": "请查询公司本月销量最高的药品，并返回药品名称。你需要访问公司的销售数据表，以确定销量最高的药品。"
+      },
+      {
+        "subagent": "网络搜索助手",
+        "description": "请前往药监部门官网，查找名为 LAB-MED-K17 的药品最新公告，并从中获取召回批次号。请确保搜索结果是最新的官方信息。"
+      },
+      {
+        "subagent": "数据库查询助手",
+        "description": "请查询公司数据库，获取药品 LAB-MED-K17 的特定召回批次号 BATCH-D4S-71 的在库数量。这将帮助我们了解当前需要处理的问题规模。"
+      }
+    ]
+  }
+}

@@ -40,6 +40,7 @@ def test_scoring_exact_over_and_under_dispatch():
     s = summarize([ok, over, under, err])
     assert s["exact"] == 1 and s["over_dispatch_questions"] == 1 and s["under_dispatch_questions"] == 2
     assert s["extra_by_agent"] == {"网络搜索助手": 1}
+    assert s["repeat_dispatch_questions"] == 1 and s["repeat_dispatch_calls"] == 1
 
 
 def test_extract_subagent_calls_from_stream_chunk():

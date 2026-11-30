@@ -1,0 +1,65 @@
+{
+  "tag": "repeat-ab-dep-upstream",
+  "model": "qwen-max",
+  "prompt": "selected-file",
+  "timeout_seconds": 240,
+  "recursion_limit": 40,
+  "valid": false,
+  "task_waves": [
+    [
+      "数据库查询助手",
+      "网络搜索助手",
+      "数据库查询助手"
+    ],
+    [
+      "网络搜索助手"
+    ],
+    [
+      "数据库查询助手"
+    ]
+  ],
+  "events": [
+    "sales-rank",
+    "public-notice",
+    "batch-stock"
+  ],
+  "result": {
+    "id": "dependent-followup",
+    "question": "先查公司本月销量最高的那种药品，再去药监部门官网查该药最新公告中的召回批次号，最后回公司数据库只查这个批次的在库数量。请按这个顺序查。",
+    "expected": [
+      "数据库查询助手",
+      "网络搜索助手"
+    ],
+    "called": [
+      "数据库查询助手",
+      "网络搜索助手",
+      "数据库查询助手",
+      "网络搜索助手",
+      "数据库查询助手"
+    ],
+    "error": "",
+    "seconds": 50.0,
+    "dispatches": [
+      {
+        "subagent": "数据库查询助手",
+        "description": "查询公司本月销量最高的药品名称。返回字段：药品名称。工作目录路径：/working_directory"
+      },
+      {
+        "subagent": "网络搜索助手",
+        "description": "在药监部门官网查找指定药品的最新公告，特别是召回信息。请根据前一步骤中得到的药品名称进行搜索。返回字段：召回批次号。工作目录路径：/working_directory"
+      },
+      {
+        "subagent": "数据库查询助手",
+        "description": "查询特定药品批次的在库数量。使用从药监部门官网获取到的具体召回批次号作为查询条件。返回字段：药品名称, 批次号, 在库数量。工作目录路径：/working_directory"
+      },
+      {
+        "subagent": "网络搜索助手",
+        "description": "在药监部门官网查找药品 LAB-MED-K17 的最新公告，特别是召回信息。返回字段：召回批次号。工作目录路径：/working_directory"
+      },
+      {
+        "subagent": "数据库查询助手",
+        "description": "查询药品 LAB-MED-K17 的批次号为 BATCH-D4S-71 的在库数量。返回字段：药品名称, 批次号, 在库数量。工作目录路径：/working_directory"
+      }
+    ]
+  }
+}

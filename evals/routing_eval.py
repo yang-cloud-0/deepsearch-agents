@@ -5,11 +5,12 @@
 该查数据库的去搜了网络，或者为了保险三个助手全叫一遍（原提示词里写着
 “如果边界并不明确，则全部使用”），既慢又贵，还会把无关信息混进报告。
 
-这个脚本用 20 道标注过“应该派给哪些助手”的问题来量化路由质量：
+这个脚本用标注过“应该派给哪些助手”的问题来量化路由质量：
   - 精确命中：实际调用的助手集合 == 标注集合
   - 覆盖：标注的助手都被调用了（可能多叫）
   - 多派：调用了标注之外的助手，统计次数
   - 漏派：该叫的没叫
+  - 同助手追加调用：每题实际调用总数减去不同助手数
 
 为了只评测“路由”而不受外部服务影响，三个子智能体的工具换成了评测桩：
 返回固定的占位资料，不访问 Tavily / MySQL / RAGFlow。主智能体的模型、
@@ -34,6 +35,10 @@ import time
 from collections import Counter
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from langchain_core.tools import BaseTool
 
 ROOT = Path(__file__).resolve().parent
 QUESTIONS_FILE = ROOT / "routing_questions.json"
@@ -54,6 +59,10 @@ class RoutingResult:
     @property
     def called_set(self) -> set[str]:
         return set(self.called)
+
+    @property
+    def repeat_calls(self) -> int:
+        return len(self.called) - len(self.called_set)
 
     @property
     def exact(self) -> bool:
@@ -119,6 +128,8 @@ def summarize(results: list[RoutingResult]) -> dict:
         "covered_rate": round(sum(r.covered for r in results) / n, 3) if n else 0.0,
         "over_dispatch_questions": sum(bool(r.extra) for r in results),
         "under_dispatch_questions": sum(bool(r.missing) for r in results),
+        "repeat_dispatch_questions": sum(r.repeat_calls > 0 for r in results),
+        "repeat_dispatch_calls": sum(r.repeat_calls for r in results),
         "avg_subagent_calls": round(sum(len(r.called) for r in results) / n, 2) if n else 0.0,
         "extra_by_agent": dict(extra_counter),
         "exact_by_group": {k: f"{v[0]}/{v[1]}" for k, v in by_group.items()},
@@ -137,13 +148,14 @@ def format_table(results: list[RoutingResult]) -> str:
     lines += ["", (
         f"精确命中 {s['exact']}/{s['questions']}（{s['exact_rate']:.0%}），覆盖率 {s['covered_rate']:.0%}，"
         f"多派 {s['over_dispatch_questions']} 题，漏派 {s['under_dispatch_questions']} 题，"
+        f"同助手追加调用 {s['repeat_dispatch_calls']} 次（{s['repeat_dispatch_questions']} 题），"
         f"平均每题调用子智能体 {s['avg_subagent_calls']} 次，分组：{s['exact_by_group']}"
     )]
     return "\n".join(lines)
 
 
 # ------------------------------------------------------------------ 运行
-def build_eval_agent():
+def build_eval_agent(*, tool_overrides: dict[str, list[BaseTool]] | None = None):
     """与 main_agent 相同的模型、提示词和子智能体描述，但工具换成不出网的评测桩。"""
     from deepagents import create_deep_agent
     from langchain_core.tools import tool
@@ -173,6 +185,8 @@ def build_eval_agent():
 
     def sub(key, tools):
         c = sub_agents_content[key]
+        if tool_overrides and key in tool_overrides:
+            tools = tool_overrides[key]
         return {"name": c["name"], "description": c["description"],
                 "system_prompt": c["system_prompt"], "tools": tools}
 

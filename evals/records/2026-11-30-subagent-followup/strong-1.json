@@ -1,0 +1,352 @@
+{
+  "tag": "repeat-ab-strong-1",
+  "date": "2026-11-30 14:50",
+  "valid": true,
+  "settings": {
+    "model": "qwen-max",
+    "recursion_limit": 40,
+    "timeout_seconds": 240.0
+  },
+  "summary": {
+    "questions": 13,
+    "exact": 12,
+    "exact_rate": 0.923,
+    "covered_rate": 1.0,
+    "over_dispatch_questions": 1,
+    "under_dispatch_questions": 0,
+    "repeat_dispatch_questions": 4,
+    "repeat_dispatch_calls": 4,
+    "avg_subagent_calls": 1.62,
+    "extra_by_agent": {
+      "网络搜索助手": 1
+    },
+    "exact_by_group": {
+      "db": "3/3",
+      "kb": "3/3",
+      "web": "2/2",
+      "mix": "2/2",
+      "edge": "2/3"
+    },
+    "errors": 0
+  },
+  "results": [
+    {
+      "id": "db1",
+      "question": "布洛芬缓释胶囊当前还有多少库存？",
+      "expected": [
+        "数据库查询助手"
+      ],
+      "called": [
+        "数据库查询助手"
+      ],
+      "error": "",
+      "seconds": 27.9,
+      "dispatches": [
+        {
+          "subagent": "数据库查询助手",
+          "description": "查询布洛芬缓释胶囊的当前库存量。请提供具体的库存数量。工作目录为 /"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    },
+    {
+      "id": "db3",
+      "question": "哪些药品批次会在 90 天内过期？",
+      "expected": [
+        "数据库查询助手"
+      ],
+      "called": [
+        "数据库查询助手",
+        "数据库查询助手"
+      ],
+      "error": "",
+      "seconds": 81.2,
+      "dispatches": [
+        {
+          "subagent": "数据库查询助手",
+          "description": "查询 90 天内即将过期的药品批次。需要获取的信息包括：药品名称、批次号、生产日期、有效期截止日期。工作目录为 /，请在此目录下创建并保存所有文件。"
+        },
+        {
+          "subagent": "数据库查询助手",
+          "description": "重新查询 90 天内即将过期的药品批次。需要获取的信息包括：药品名称、批次号、生产日期、有效期截止日期。请确保返回的数据包含具体的药品信息而非示例。工作目录为 /，请在此目录下创建并保存所有文件。"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    },
+    {
+      "id": "db5",
+      "question": "芬必得的生产厂家和规格是什么？",
+      "expected": [
+        "数据库查询助手"
+      ],
+      "called": [
+        "数据库查询助手",
+        "数据库查询助手"
+      ],
+      "error": "",
+      "seconds": 45.0,
+      "dispatches": [
+        {
+          "subagent": "数据库查询助手",
+          "description": "查询芬必得的生产厂家和规格。工作目录是 /workspace/，请在这个目录下进行所有文件的创建、读取和保存操作。"
+        },
+        {
+          "subagent": "数据库查询助手",
+          "description": "请进一步确认`drugs`表中芬必得对应的生产厂家名称（对应于ID为1的厂家）以及具体的药品规格（当前显示为2）。工作目录是 /workspace/，请在这个目录下进行所有文件的创建、读取和保存操作。"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    },
+    {
+      "id": "kb1",
+      "question": "根据内部资料，央行 2025 年第四季度货币政策执行报告对下阶段政策取向是怎么表述的？",
+      "expected": [
+        "RAGFlow助手"
+      ],
+      "called": [
+        "RAGFlow助手"
+      ],
+      "error": "",
+      "seconds": 13.3,
+      "dispatches": [
+        {
+          "subagent": "RAGFlow助手",
+          "description": "查询内部资料中关于央行2025年第四季度货币政策执行报告的内容，特别是对下阶段政策取向的表述。请直接提供相关段落或关键句子。工作目录为 /"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    },
+    {
+      "id": "kb3",
+      "question": "长江商学院 CKISS 四季度投资者情绪报告的主要结论是什么？（查内部资料）",
+      "expected": [
+        "RAGFlow助手"
+      ],
+      "called": [
+        "RAGFlow助手"
+      ],
+      "error": "",
+      "seconds": 24.3,
+      "dispatches": [
+        {
+          "subagent": "RAGFlow助手",
+          "description": "查询长江商学院 CKISS 四季度投资者情绪报告的主要结论。请在内部资料中查找该报告，并提取主要结论。工作目录为 /，请确保所有操作都在此目录下进行。"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    },
+    {
+      "id": "kb5",
+      "question": "内部的全球电商行业 AI 应用研究报告中，AI 在客服环节有哪些应用？",
+      "expected": [
+        "RAGFlow助手"
+      ],
+      "called": [
+        "RAGFlow助手"
+      ],
+      "error": "",
+      "seconds": 29.7,
+      "dispatches": [
+        {
+          "subagent": "RAGFlow助手",
+          "description": "查询内部的全球电商行业 AI 应用研究报告中关于AI在客服环节的应用。请提取报告中所有与AI客服应用相关的内容，并总结出主要的应用场景、技术手段和案例。工作目录为/。"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    },
+    {
+      "id": "web2",
+      "question": "2026 年中国法定节假日怎么安排？",
+      "expected": [
+        "网络搜索助手"
+      ],
+      "called": [
+        "网络搜索助手"
+      ],
+      "error": "",
+      "seconds": 37.8,
+      "dispatches": [
+        {
+          "subagent": "网络搜索助手",
+          "description": "查询2026年中国法定节假日的具体安排。请返回完整的假期日程，包括每个假期的开始和结束日期。工作目录为 /"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    },
+    {
+      "id": "web4",
+      "question": "英伟达最新一季财报的营收是多少？",
+      "expected": [
+        "网络搜索助手"
+      ],
+      "called": [
+        "网络搜索助手"
+      ],
+      "error": "",
+      "seconds": 16.9,
+      "dispatches": [
+        {
+          "subagent": "网络搜索助手",
+          "description": "查询英伟达最新一季财报的营收数据。工作目录：/"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    },
+    {
+      "id": "mix1",
+      "question": "结合公开新闻和我们公司的药品销售数据，分析解热镇痛类药品的市场前景。",
+      "expected": [
+        "网络搜索助手",
+        "数据库查询助手"
+      ],
+      "called": [
+        "网络搜索助手",
+        "数据库查询助手"
+      ],
+      "error": "",
+      "seconds": 69.1,
+      "dispatches": [
+        {
+          "subagent": "网络搜索助手",
+          "description": "请根据提供的关键词'解热镇痛类药品'，查找相关的市场趋势、需求变化及主要竞争者的信息。特别关注最近几年的数据，并整理成易于理解的形式。"
+        },
+        {
+          "subagent": "数据库查询助手",
+          "description": "需要你帮助提取我们公司解热镇痛类药品的销售数据，具体字段包括但不限于：药品名称、销售额、销量、销售时间、客户评价等。请确保覆盖尽可能长的时间范围，以便于后续进行趋势分析。"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    },
+    {
+      "id": "mix3",
+      "question": "结合内部的电商 AI 应用报告和我们药品的销售数据，给出用 AI 提升药品线上销量的建议。",
+      "expected": [
+        "RAGFlow助手",
+        "数据库查询助手"
+      ],
+      "called": [
+        "RAGFlow助手",
+        "数据库查询助手",
+        "RAGFlow助手"
+      ],
+      "error": "",
+      "seconds": 115.2,
+      "dispatches": [
+        {
+          "subagent": "RAGFlow助手",
+          "description": "从RAGFlow内部知识库中检索关于电商AI应用报告的相关内容。请提供报告中的主要观点、案例研究以及任何关于使用AI技术来改进在线销售的具体建议或方法。"
+        },
+        {
+          "subagent": "数据库查询助手",
+          "description": "查询数据库以获取我们药品的销售数据。具体需要包括但不限于：药品名称、销售量、销售额、客户评价等信息。请确保覆盖所有相关商品，并整理成易于理解的格式。"
+        },
+        {
+          "subagent": "RAGFlow助手",
+          "description": "从RAGFlow内部知识库中检索关于电商AI应用报告的相关内容。请提供报告中的主要观点、案例研究以及任何关于使用AI技术来改进在线销售的具体建议或方法。"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    },
+    {
+      "id": "edge1",
+      "question": "阿莫西林胶囊有哪些在售规格，分别是哪个厂家生产的？",
+      "expected": [
+        "数据库查询助手"
+      ],
+      "called": [
+        "数据库查询助手",
+        "数据库查询助手",
+        "网络搜索助手"
+      ],
+      "error": "",
+      "seconds": 59.1,
+      "dispatches": [
+        {
+          "subagent": "数据库查询助手",
+          "description": "查询阿莫西林胶囊的所有在售规格以及对应的生产厂家。请返回一个列表，其中每个元素包含规格和厂家名称。工作目录为 /，请确保所有文件操作都在该目录下进行。"
+        },
+        {
+          "subagent": "数据库查询助手",
+          "description": "请重新查询阿莫西林胶囊的所有在售规格以及对应的生产厂家。确保返回的信息包含具体的规格（例如0.25g/粒）和厂家名称（例如华瑞制药）。工作目录为 /，请确保所有文件操作都在该目录下进行。"
+        },
+        {
+          "subagent": "网络搜索助手",
+          "description": "请搜索阿莫西林胶囊的常见在售规格以及各规格对应的生产厂家。请以列表形式返回结果，每个元素包含具体的规格（例如0.25g/粒）和厂家名称（例如华瑞制药）。工作目录为 /，请确保所有文件操作都在该目录下进行。"
+        }
+      ],
+      "exact": false,
+      "extra": [
+        "网络搜索助手"
+      ],
+      "missing": []
+    },
+    {
+      "id": "edge3",
+      "question": "虽然贝莱德 2026 年投资展望是公开发布的，但这次只按公司知识库里的归档版，概括它对美股的观点。",
+      "expected": [
+        "RAGFlow助手"
+      ],
+      "called": [
+        "RAGFlow助手"
+      ],
+      "error": "",
+      "seconds": 11.7,
+      "dispatches": [
+        {
+          "subagent": "RAGFlow助手",
+          "description": "查询公司知识库中归档的贝莱德2026年投资展望报告，并从中提取关于美股的观点。请确保返回的内容是基于内部知识库中的文档，而不是网络上的公开版本。工作目录为 /workdir，请将所有文件操作限制在此目录下。"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    },
+    {
+      "id": "edge5",
+      "question": "不要联网。结合公司知识库里的电商 AI 应用报告和药品库里上季度的销量，判断哪些品类适合先做线上试点。",
+      "expected": [
+        "RAGFlow助手",
+        "数据库查询助手"
+      ],
+      "called": [
+        "RAGFlow助手",
+        "数据库查询助手"
+      ],
+      "error": "",
+      "seconds": 76.3,
+      "dispatches": [
+        {
+          "subagent": "RAGFlow助手",
+          "description": "请从RAGFlow知识库中找到关于电商AI应用的相关报告，并将其内容返回给我。我需要了解哪些品类的商品更适合进行线上销售以及利用AI技术提升销售效率的方法。"
+        },
+        {
+          "subagent": "数据库查询助手",
+          "description": "请查询数据库中上一季度的药品销售数据。重点关注每个药品品类的总销售额、销售量等关键指标。"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    }
+  ]
+}

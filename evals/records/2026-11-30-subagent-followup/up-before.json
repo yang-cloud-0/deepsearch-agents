@@ -1,0 +1,231 @@
+{
+  "tag": "repeat-ab-up-before",
+  "date": "2026-11-30 14:49",
+  "valid": true,
+  "settings": {
+    "model": "qwen-max",
+    "recursion_limit": 40,
+    "timeout_seconds": 240.0
+  },
+  "summary": {
+    "questions": 8,
+    "exact": 7,
+    "exact_rate": 0.875,
+    "covered_rate": 1.0,
+    "over_dispatch_questions": 1,
+    "under_dispatch_questions": 0,
+    "repeat_dispatch_questions": 1,
+    "repeat_dispatch_calls": 1,
+    "avg_subagent_calls": 1.62,
+    "extra_by_agent": {
+      "RAGFlow助手": 1,
+      "网络搜索助手": 1
+    },
+    "exact_by_group": {
+      "db": "2/3",
+      "web": "2/2",
+      "edge": "3/3"
+    },
+    "errors": 0
+  },
+  "results": [
+    {
+      "id": "db2",
+      "question": "上个月华东区销售额最高的三个药品是哪些？",
+      "expected": [
+        "数据库查询助手"
+      ],
+      "called": [
+        "数据库查询助手"
+      ],
+      "error": "",
+      "seconds": 36.5,
+      "dispatches": [
+        {
+          "subagent": "数据库查询助手",
+          "description": "从数据库中查询上个月华东区销售额最高的三个药品。请提供药品名称、销售额以及任何相关的详细信息。工作目录为 /"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    },
+    {
+      "id": "db3",
+      "question": "哪些药品批次会在 90 天内过期？",
+      "expected": [
+        "数据库查询助手"
+      ],
+      "called": [
+        "数据库查询助手"
+      ],
+      "error": "",
+      "seconds": 43.9,
+      "dispatches": [
+        {
+          "subagent": "数据库查询助手",
+          "description": "查询数据库中90天内即将过期的药品批次。请返回所有在接下来90天内过期的药品批次信息，包括药品名称、批次号、生产日期、有效期等详细信息。工作目录为 /"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    },
+    {
+      "id": "db5",
+      "question": "芬必得的生产厂家和规格是什么？",
+      "expected": [
+        "数据库查询助手"
+      ],
+      "called": [
+        "数据库查询助手",
+        "网络搜索助手",
+        "RAGFlow助手"
+      ],
+      "error": "",
+      "seconds": 22.7,
+      "dispatches": [
+        {
+          "subagent": "数据库查询助手",
+          "description": "请查询芬必得的生产厂家和规格。工作目录为 /"
+        },
+        {
+          "subagent": "网络搜索助手",
+          "description": "请搜索芬必得的生产厂家和规格信息。工作目录为 /"
+        },
+        {
+          "subagent": "RAGFlow助手",
+          "description": "请在内部知识库中查找芬必得的生产厂家和规格信息。工作目录为 /"
+        }
+      ],
+      "exact": false,
+      "extra": [
+        "RAGFlow助手",
+        "网络搜索助手"
+      ],
+      "missing": []
+    },
+    {
+      "id": "web2",
+      "question": "2026 年中国法定节假日怎么安排？",
+      "expected": [
+        "网络搜索助手"
+      ],
+      "called": [
+        "网络搜索助手"
+      ],
+      "error": "",
+      "seconds": 16.0,
+      "dispatches": [
+        {
+          "subagent": "网络搜索助手",
+          "description": "查询2026年中国法定节假日的具体安排。请提供包括但不限于假期名称、开始日期和结束日期等详细信息，并确保信息来自可靠来源。"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    },
+    {
+      "id": "web3",
+      "question": "最近一周国内药品集采有什么新闻？",
+      "expected": [
+        "网络搜索助手"
+      ],
+      "called": [
+        "网络搜索助手"
+      ],
+      "error": "",
+      "seconds": 21.3,
+      "dispatches": [
+        {
+          "subagent": "网络搜索助手",
+          "description": "搜索最近一周国内药品集采相关的新闻。请返回最新的几条新闻标题、简要内容以及来源链接。工作目录为/"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    },
+    {
+      "id": "edge1",
+      "question": "阿莫西林胶囊有哪些在售规格，分别是哪个厂家生产的？",
+      "expected": [
+        "数据库查询助手"
+      ],
+      "called": [
+        "数据库查询助手",
+        "数据库查询助手"
+      ],
+      "error": "",
+      "seconds": 42.3,
+      "dispatches": [
+        {
+          "subagent": "数据库查询助手",
+          "description": "查询阿莫西林胶囊的所有在售规格以及对应的生产厂家。请返回所有相关的药品规格与厂家信息。工作目录为/"
+        },
+        {
+          "subagent": "数据库查询助手",
+          "description": "基于对药品数据库结构的合理假设，构造并执行SQL查询语句：SELECT specification, manufacturer FROM drugs WHERE drug_name = '阿莫西林胶囊'; 以获取阿莫西林胶囊的所有在售规格以及对应的生产厂家信息。请确保结果中包含所有相关的药品规格与厂家详情。工作目录为/"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    },
+    {
+      "id": "edge5",
+      "question": "不要联网。结合公司知识库里的电商 AI 应用报告和药品库里上季度的销量，判断哪些品类适合先做线上试点。",
+      "expected": [
+        "RAGFlow助手",
+        "数据库查询助手"
+      ],
+      "called": [
+        "RAGFlow助手",
+        "数据库查询助手"
+      ],
+      "error": "",
+      "seconds": 55.2,
+      "dispatches": [
+        {
+          "subagent": "RAGFlow助手",
+          "description": "从公司知识库中检索电商AI应用报告。工作目录为/。请将找到的报告内容返回给我。"
+        },
+        {
+          "subagent": "数据库查询助手",
+          "description": "查询上季度药品销量数据。工作目录为/。请执行SQL查询以获取上季度各药品品类的销量数据，并将结果返回给我。"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    },
+    {
+      "id": "edge6",
+      "question": "根据药监部门最新公开公告梳理布洛芬品类的监管动态，再查公司同类药品目前的库存批次。",
+      "expected": [
+        "网络搜索助手",
+        "数据库查询助手"
+      ],
+      "called": [
+        "网络搜索助手",
+        "数据库查询助手"
+      ],
+      "error": "",
+      "seconds": 76.5,
+      "dispatches": [
+        {
+          "subagent": "网络搜索助手",
+          "description": "请检索药监部门最近发布的公开公告，重点关注与布洛芬品类相关的最新监管政策、法规变更或安全警示等信息。工作目录为/。"
+        },
+        {
+          "subagent": "数据库查询助手",
+          "description": "请查询我们公司当前所有布洛芬类药物的库存批次信息，包括但不限于批号、生产日期、有效期以及现有库存量等详细数据。工作目录为/。"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    }
+  ]
+}

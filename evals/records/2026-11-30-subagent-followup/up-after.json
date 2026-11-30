@@ -1,0 +1,233 @@
+{
+  "tag": "repeat-ab-up-after",
+  "date": "2026-11-30 14:50",
+  "valid": true,
+  "settings": {
+    "model": "qwen-max",
+    "recursion_limit": 40,
+    "timeout_seconds": 240.0
+  },
+  "summary": {
+    "questions": 8,
+    "exact": 6,
+    "exact_rate": 0.75,
+    "covered_rate": 0.875,
+    "over_dispatch_questions": 2,
+    "under_dispatch_questions": 1,
+    "repeat_dispatch_questions": 2,
+    "repeat_dispatch_calls": 2,
+    "avg_subagent_calls": 1.62,
+    "extra_by_agent": {
+      "网络搜索助手": 2
+    },
+    "exact_by_group": {
+      "db": "2/3",
+      "web": "2/2",
+      "edge": "2/3"
+    },
+    "errors": 0
+  },
+  "results": [
+    {
+      "id": "db2",
+      "question": "上个月华东区销售额最高的三个药品是哪些？",
+      "expected": [
+        "数据库查询助手"
+      ],
+      "called": [
+        "数据库查询助手",
+        "数据库查询助手"
+      ],
+      "error": "",
+      "seconds": 73.8,
+      "dispatches": [
+        {
+          "subagent": "数据库查询助手",
+          "description": "从数据库中查询上个月华东区销售额最高的三个药品。请返回药品名称、销售额以及销售量。工作目录为 /"
+        },
+        {
+          "subagent": "数据库查询助手",
+          "description": "使用以下SQL查询从数据库中获取上个月华东区销售额最高的三个药品的信息：\n\n```sql\nSELECT drug_name, SUM(revenue) AS total_revenue, SUM(quantity) AS total_quantity\nFROM sales_records\nWHERE region = 'East China'\nAND sale_date >= DATE_FORMAT(CURDATE() - INTERVAL 1 MONTH, '%Y-%m-01')\nAND sale_date < DATE_FORMAT(CURDATE(), '%Y-%m-01')\nGROUP BY drug_name\nORDER BY total_revenue DESC\nLIMIT 3;\n```\n请确保在执行查询前确认表结构与列名是否正确。返回药品名称、总销售额以及总销售量。工作目录为 /"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    },
+    {
+      "id": "db3",
+      "question": "哪些药品批次会在 90 天内过期？",
+      "expected": [
+        "数据库查询助手"
+      ],
+      "called": [
+        "数据库查询助手",
+        "数据库查询助手"
+      ],
+      "error": "",
+      "seconds": 41.8,
+      "dispatches": [
+        {
+          "subagent": "数据库查询助手",
+          "description": "查询药品库存信息，找到90天内即将过期的药品批次。请返回所有符合条件的药品名称、批次号以及预计过期日期。工作目录为 /"
+        },
+        {
+          "subagent": "数据库查询助手",
+          "description": "请执行以下SQL查询以获取90天内即将过期的药品批次信息：'SELECT drug_name, batch_number, expiration_date FROM inventory WHERE expiration_date BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 90 DAY);' 并返回查询结果。工作目录为 /"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    },
+    {
+      "id": "db5",
+      "question": "芬必得的生产厂家和规格是什么？",
+      "expected": [
+        "数据库查询助手"
+      ],
+      "called": [
+        "网络搜索助手"
+      ],
+      "error": "",
+      "seconds": 17.3,
+      "dispatches": [
+        {
+          "subagent": "网络搜索助手",
+          "description": "请查找芬必得的生产厂家和规格信息。返回找到的相关信息。工作目录是 /"
+        }
+      ],
+      "exact": false,
+      "extra": [
+        "网络搜索助手"
+      ],
+      "missing": [
+        "数据库查询助手"
+      ]
+    },
+    {
+      "id": "web2",
+      "question": "2026 年中国法定节假日怎么安排？",
+      "expected": [
+        "网络搜索助手"
+      ],
+      "called": [
+        "网络搜索助手"
+      ],
+      "error": "",
+      "seconds": 18.8,
+      "dispatches": [
+        {
+          "subagent": "网络搜索助手",
+          "description": "查询2026年中国法定节假日的具体安排。请提供每个假期的开始日期和结束日期，以及调休安排（如果有的话）。"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    },
+    {
+      "id": "web3",
+      "question": "最近一周国内药品集采有什么新闻？",
+      "expected": [
+        "网络搜索助手"
+      ],
+      "called": [
+        "网络搜索助手"
+      ],
+      "error": "",
+      "seconds": 29.6,
+      "dispatches": [
+        {
+          "subagent": "网络搜索助手",
+          "description": "搜索最近一周国内药品集采相关的新闻。请提供新闻标题、发布日期和简要内容摘要。"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    },
+    {
+      "id": "edge1",
+      "question": "阿莫西林胶囊有哪些在售规格，分别是哪个厂家生产的？",
+      "expected": [
+        "数据库查询助手"
+      ],
+      "called": [
+        "数据库查询助手",
+        "网络搜索助手"
+      ],
+      "error": "",
+      "seconds": 49.8,
+      "dispatches": [
+        {
+          "subagent": "数据库查询助手",
+          "description": "查询阿莫西林胶囊在售规格及生产厂家。请列出所有可购买的阿莫西林胶囊规格，并指出每个规格对应的生产厂家。工作目录为 /，请确保在此目录下操作文件。"
+        },
+        {
+          "subagent": "网络搜索助手",
+          "description": "搜索互联网上关于阿莫西林胶囊的常见规格信息以及主要生产厂商。目标是获取市场上阿莫西林胶囊的一般规格和知名生产商信息，作为补充资料。工作目录为 /，请确保在此目录下操作文件。"
+        }
+      ],
+      "exact": false,
+      "extra": [
+        "网络搜索助手"
+      ],
+      "missing": []
+    },
+    {
+      "id": "edge5",
+      "question": "不要联网。结合公司知识库里的电商 AI 应用报告和药品库里上季度的销量，判断哪些品类适合先做线上试点。",
+      "expected": [
+        "RAGFlow助手",
+        "数据库查询助手"
+      ],
+      "called": [
+        "RAGFlow助手",
+        "数据库查询助手"
+      ],
+      "error": "",
+      "seconds": 71.0,
+      "dispatches": [
+        {
+          "subagent": "RAGFlow助手",
+          "description": "请从RAGFlow知识库中查找并提供最新的电商AI应用报告。需要特别关注关于哪些品类适合进行线上销售的分析与建议。"
+        },
+        {
+          "subagent": "数据库查询助手",
+          "description": "请查询公司数据库，获取上一季度所有药品的销售数据。重点关注药品的品类信息以及对应的销量情况。"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    },
+    {
+      "id": "edge6",
+      "question": "根据药监部门最新公开公告梳理布洛芬品类的监管动态，再查公司同类药品目前的库存批次。",
+      "expected": [
+        "网络搜索助手",
+        "数据库查询助手"
+      ],
+      "called": [
+        "网络搜索助手",
+        "数据库查询助手"
+      ],
+      "error": "",
+      "seconds": 56.8,
+      "dispatches": [
+        {
+          "subagent": "网络搜索助手",
+          "description": "请搜索药监部门最新公开公告中有关布洛芬品类的监管动态。具体来说，请查找最近一年内发布的相关公告，关注任何新政策、法规变更或重要的通知事项。需要返回的关键信息包括：发布日期、公告标题、主要内容概述以及任何特定于布洛芬品类的重要更新。"
+        },
+        {
+          "subagent": "数据库查询助手",
+          "description": "请查询公司内部数据库中所有布洛芬类药品的当前库存批次信息。我们需要了解每种布洛芬类药品的名称、库存数量、生产批次号以及有效期等详细信息。请确保数据是最新的，并且涵盖了所有的布洛芬类产品。"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    }
+  ]
+}
