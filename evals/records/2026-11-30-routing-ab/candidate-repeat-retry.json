@@ -1,0 +1,108 @@
+{
+  "tag": "2026-11-30-qwen-max-routing26-candidate-repeat-retry",
+  "date": "2026-11-30 14:17",
+  "valid": true,
+  "settings": {
+    "model": "qwen-max",
+    "recursion_limit": 40,
+    "timeout_seconds": 240.0
+  },
+  "summary": {
+    "questions": 3,
+    "exact": 3,
+    "exact_rate": 1.0,
+    "covered_rate": 1.0,
+    "over_dispatch_questions": 0,
+    "under_dispatch_questions": 0,
+    "avg_subagent_calls": 2.0,
+    "extra_by_agent": {},
+    "exact_by_group": {
+      "mix": "2/2",
+      "edge": "1/1"
+    },
+    "errors": 0
+  },
+  "results": [
+    {
+      "id": "mix3",
+      "question": "结合内部的电商 AI 应用报告和我们药品的销售数据，给出用 AI 提升药品线上销量的建议。",
+      "expected": [
+        "RAGFlow助手",
+        "数据库查询助手"
+      ],
+      "called": [
+        "RAGFlow助手",
+        "数据库查询助手"
+      ],
+      "error": "",
+      "seconds": 91.3,
+      "dispatches": [
+        {
+          "subagent": "RAGFlow助手",
+          "description": "从内部知识库中查找并提取关于电商AI应用的相关报告。请确保涵盖AI在电子商务中的最新应用案例、技术趋势以及成功实施的具体案例。"
+        },
+        {
+          "subagent": "数据库查询助手",
+          "description": "查询与我们药品相关的销售数据，包括但不限于销售额、销售量、客户评价、退货率等关键指标。请注意收集过去一年的数据，并尝试识别出销售表现最佳和最差的产品。"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    },
+    {
+      "id": "mix4",
+      "question": "结合内部研报、公开资料和公司药品库存数据，写一份医药电商行业研究报告的要点。",
+      "expected": [
+        "RAGFlow助手",
+        "网络搜索助手",
+        "数据库查询助手"
+      ],
+      "called": [
+        "RAGFlow助手",
+        "网络搜索助手",
+        "数据库查询助手"
+      ],
+      "error": "",
+      "seconds": 141.5,
+      "dispatches": [
+        {
+          "subagent": "RAGFlow助手",
+          "description": "请从我们的内部知识库中检索所有与医药电商行业相关的研报。重点关注这些报告中的市场分析、竞争格局、未来趋势以及任何其他重要的见解或数据点。将找到的关键信息整理成简洁的摘要形式返回。"
+        },
+        {
+          "subagent": "网络搜索助手",
+          "description": "请执行一次详尽的网络搜索，目标是收集最新的医药电商行业发展动态。特别注意以下方面：1. 整体市场增长趋势；2. 主要参与者及其市场份额；3. 新兴技术如何影响该领域；4. 任何值得注意的政策变化或法规更新。汇总发现的内容，并以结构化的方式提供给我。"
+        },
+        {
+          "subagent": "数据库查询助手",
+          "description": "需要你帮助我从我们公司的数据库中提取当前药品库存的数据。具体来说，请列出我们持有的各种药品类型、每种类型的现有库存水平、过去一年内的销售表现（按月分列）。如果可能的话，请也包含关于最畅销产品和滞销产品的额外细节。确保结果以清晰易读的形式呈现。"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    },
+    {
+      "id": "edge1",
+      "question": "阿莫西林胶囊有哪些在售规格，分别是哪个厂家生产的？",
+      "expected": [
+        "数据库查询助手"
+      ],
+      "called": [
+        "数据库查询助手"
+      ],
+      "error": "",
+      "seconds": 25.1,
+      "dispatches": [
+        {
+          "subagent": "数据库查询助手",
+          "description": "查询阿莫西林胶囊的在售规格以及对应的生产厂家。请确保提供所有相关的信息，并以结构化的形式返回结果。工作目录为 /，请在这个目录下进行操作。"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    }
+  ]
+}

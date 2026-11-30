@@ -7,14 +7,25 @@ from evals.routing_eval import SUBAGENT_NAMES, RoutingResult, extract_subagent_c
 
 def test_question_file_is_valid():
     qs = load_questions()
-    assert len(qs) == 20
-    assert len({q["id"] for q in qs}) == 20
+    assert len(qs) == 26
+    assert len({q["id"] for q in qs}) == len(qs)
     for q in qs:
         assert q["expected"] and set(q["expected"]) <= set(SUBAGENT_NAMES)
     # 每个助手单独负责的题、以及混合题都要有
     singles = [q for q in qs if len(q["expected"]) == 1]
     assert {q["expected"][0] for q in singles} == set(SUBAGENT_NAMES)
     assert any(len(q["expected"]) == 3 for q in qs)
+    # 混淆题采用相近对象，覆盖单一来源选择和显式跨来源核验。
+    edge = {q["id"]: set(q["expected"]) for q in qs if q["id"].startswith("edge")}
+    db, web, kb = "数据库查询助手", "网络搜索助手", "RAGFlow助手"
+    assert edge == {
+        "edge1": {db},
+        "edge2": {web},
+        "edge3": {kb},
+        "edge4": {db, web},
+        "edge5": {kb, db},
+        "edge6": {web, db},
+    }
 
 
 def test_scoring_exact_over_and_under_dispatch():

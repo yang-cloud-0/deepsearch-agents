@@ -1,0 +1,47 @@
+{
+  "tag": "2026-11-30-qwen-max-routing26-baseline-retry",
+  "date": "2026-11-30 14:04",
+  "valid": false,
+  "settings": {
+    "model": "qwen-max",
+    "recursion_limit": 40,
+    "timeout_seconds": 240.0
+  },
+  "summary": {
+    "questions": 1,
+    "exact": 0,
+    "exact_rate": 0.0,
+    "covered_rate": 0.0,
+    "over_dispatch_questions": 0,
+    "under_dispatch_questions": 0,
+    "avg_subagent_calls": 1.0,
+    "extra_by_agent": {},
+    "exact_by_group": {
+      "db": "0/1"
+    },
+    "errors": 1
+  },
+  "results": [
+    {
+      "id": "db1",
+      "question": "布洛芬缓释胶囊当前还有多少库存？",
+      "expected": [
+        "数据库查询助手"
+      ],
+      "called": [
+        "数据库查询助手"
+      ],
+      "error": "TimeoutError",
+      "seconds": 2113.3,
+      "dispatches": [
+        {
+          "subagent": "数据库查询助手",
+          "description": "查询布洛芬缓释胶囊的当前库存数量。请返回具体的库存数目。工作目录是 /"
+        }
+      ],
+      "exact": false,
+      "extra": [],
+      "missing": []
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "tag": "2026-11-30-qwen-max-routing26-candidate-retry2",
+  "date": "2026-11-30 14:10",
+  "valid": true,
+  "settings": {
+    "model": "qwen-max",
+    "recursion_limit": 40,
+    "timeout_seconds": 240.0
+  },
+  "summary": {
+    "questions": 3,
+    "exact": 3,
+    "exact_rate": 1.0,
+    "covered_rate": 1.0,
+    "over_dispatch_questions": 0,
+    "under_dispatch_questions": 0,
+    "avg_subagent_calls": 1.0,
+    "extra_by_agent": {},
+    "exact_by_group": {
+      "db": "1/1",
+      "web": "2/2"
+    },
+    "errors": 0
+  },
+  "results": [
+    {
+      "id": "db1",
+      "question": "布洛芬缓释胶囊当前还有多少库存？",
+      "expected": [
+        "数据库查询助手"
+      ],
+      "called": [
+        "数据库查询助手"
+      ],
+      "error": "",
+      "seconds": 14.7,
+      "dispatches": [
+        {
+          "subagent": "数据库查询助手",
+          "description": "查询布洛芬缓释胶囊的当前库存量。请返回具体的库存数量。工作目录为 /"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    },
+    {
+      "id": "web3",
+      "question": "最近一周国内药品集采有什么新闻？",
+      "expected": [
+        "网络搜索助手"
+      ],
+      "called": [
+        "网络搜索助手"
+      ],
+      "error": "",
+      "seconds": 31.2,
+      "dispatches": [
+        {
+          "subagent": "网络搜索助手",
+          "description": "请查找最近一周关于国内药品集采的新闻报道。收集到的信息应该包括但不限于：新闻标题、发布日期、主要内容概述以及新闻来源链接。请将这些信息整理成结构化的格式返回。工作目录为 /"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    },
+    {
+      "id": "web5",
+      "question": "目前主流的开源大模型有哪些？",
+      "expected": [
+        "网络搜索助手"
+      ],
+      "called": [
+        "网络搜索助手"
+      ],
+      "error": "",
+      "seconds": 37.7,
+      "dispatches": [
+        {
+          "subagent": "网络搜索助手",
+          "description": "查询当前主流的开源大模型。请提供至少5个知名的项目名称、它们的主要特点以及官方链接。将结果整理成结构化的格式返回。"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "tag": "2026-11-30-qwen-max-routing26-candidate-retry3",
+  "date": "2026-11-30 14:16",
+  "valid": true,
+  "settings": {
+    "model": "qwen-max",
+    "recursion_limit": 40,
+    "timeout_seconds": 240.0
+  },
+  "summary": {
+    "questions": 1,
+    "exact": 1,
+    "exact_rate": 1.0,
+    "covered_rate": 1.0,
+    "over_dispatch_questions": 0,
+    "under_dispatch_questions": 0,
+    "avg_subagent_calls": 2.0,
+    "extra_by_agent": {},
+    "exact_by_group": {
+      "mix": "1/1"
+    },
+    "errors": 0
+  },
+  "results": [
+    {
+      "id": "mix1",
+      "question": "结合公开新闻和我们公司的药品销售数据，分析解热镇痛类药品的市场前景。",
+      "expected": [
+        "网络搜索助手",
+        "数据库查询助手"
+      ],
+      "called": [
+        "网络搜索助手",
+        "数据库查询助手"
+      ],
+      "error": "",
+      "seconds": 54.2,
+      "dispatches": [
+        {
+          "subagent": "网络搜索助手",
+          "description": "请在网络上搜集有关解热镇痛类药品的最新新闻报道、行业趋势以及任何相关市场分析资料。确保覆盖广泛的信息源以提供全面视角。"
+        },
+        {
+          "subagent": "数据库查询助手",
+          "description": "从我们的数据库中提取所有与解热镇痛类药品相关的销售记录。这包括但不限于销售额、销售量、客户反馈等关键指标。请整理好这些信息以便后续分析。"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    }
+  ]
+}

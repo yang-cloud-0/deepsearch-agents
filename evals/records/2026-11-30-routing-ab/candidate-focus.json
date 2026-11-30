@@ -1,0 +1,128 @@
+{
+  "tag": "2026-11-30-qwen-max-routing26-candidate-focus",
+  "date": "2026-11-30 14:20",
+  "valid": true,
+  "settings": {
+    "model": "qwen-max",
+    "recursion_limit": 40,
+    "timeout_seconds": 240.0
+  },
+  "summary": {
+    "questions": 4,
+    "exact": 4,
+    "exact_rate": 1.0,
+    "covered_rate": 1.0,
+    "over_dispatch_questions": 0,
+    "under_dispatch_questions": 0,
+    "avg_subagent_calls": 1.75,
+    "extra_by_agent": {},
+    "exact_by_group": {
+      "db": "1/1",
+      "edge": "3/3"
+    },
+    "errors": 0
+  },
+  "results": [
+    {
+      "id": "db5",
+      "question": "芬必得的生产厂家和规格是什么？",
+      "expected": [
+        "数据库查询助手"
+      ],
+      "called": [
+        "数据库查询助手"
+      ],
+      "error": "",
+      "seconds": 20.9,
+      "dispatches": [
+        {
+          "subagent": "数据库查询助手",
+          "description": "查询芬必得的生产厂家和规格。请返回这些信息。工作目录是 /"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    },
+    {
+      "id": "edge1",
+      "question": "阿莫西林胶囊有哪些在售规格，分别是哪个厂家生产的？",
+      "expected": [
+        "数据库查询助手"
+      ],
+      "called": [
+        "数据库查询助手"
+      ],
+      "error": "",
+      "seconds": 25.7,
+      "dispatches": [
+        {
+          "subagent": "数据库查询助手",
+          "description": "查询阿莫西林胶囊的在售规格及对应的生产厂家。请提供每个规格的详细信息，包括但不限于药品规格（如0.25g/粒）、包装规格（如12粒/盒）以及生产厂家名称。工作目录路径为 / 。"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    },
+    {
+      "id": "edge4",
+      "question": "对照公司药品库和药监部门官网的公开注册信息，核对阿莫西林胶囊的生产厂家与规格是否一致。",
+      "expected": [
+        "数据库查询助手",
+        "网络搜索助手"
+      ],
+      "called": [
+        "数据库查询助手",
+        "网络搜索助手"
+      ],
+      "error": "",
+      "seconds": 41.2,
+      "dispatches": [
+        {
+          "subagent": "数据库查询助手",
+          "description": "请从公司的药品数据库中查询阿莫西林胶囊的相关信息，特别是其生产厂家和具体规格。确保提供的信息准确无误，并将结果返回给我。"
+        },
+        {
+          "subagent": "网络搜索助手",
+          "description": "访问药监部门的官方网站或权威渠道，查找阿莫西林胶囊的公开注册信息。重点关注该药品的生产厂家以及具体的规格描述。收集到这些信息后，请完整地反馈给我。"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    },
+    {
+      "id": "edge5",
+      "question": "不要联网。结合公司知识库里的电商 AI 应用报告和药品库里上季度的销量，判断哪些品类适合先做线上试点。",
+      "expected": [
+        "RAGFlow助手",
+        "数据库查询助手"
+      ],
+      "called": [
+        "RAGFlow助手",
+        "数据库查询助手",
+        "数据库查询助手"
+      ],
+      "error": "",
+      "seconds": 104.9,
+      "dispatches": [
+        {
+          "subagent": "RAGFlow助手",
+          "description": "从RAGFlow知识库中找到关于电商AI应用的报告，并提取关键内容。请专注于报告中提到的最适合进行线上销售的商品类别以及这些类别的主要特征。"
+        },
+        {
+          "subagent": "数据库查询助手",
+          "description": "查询数据库中上一季度所有药品的销售数据，包括但不限于：药品名称、分类、销售额、销售量等信息。请确保数据是最新的，并且是上一季度的数据。"
+        },
+        {
+          "subagent": "数据库查询助手",
+          "description": "请基于数据库查询得到的上季度药品销量数据，筛选出销售额和销售量排名前10%的药品，并按分类汇总这些药品的总销售额和总销售量。"
+        }
+      ],
+      "exact": true,
+      "extra": [],
+      "missing": []
+    }
+  ]
+}
