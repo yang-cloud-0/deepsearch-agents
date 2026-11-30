@@ -36,7 +36,9 @@ def test_extract_subagent_calls_from_stream_chunk():
         {"name": "task", "args": {"subagent_type": "数据库查询助手", "description": "查库存"}},
         {"name": "write_todos", "args": {}},
     ])
-    assert extract_subagent_calls({"model": {"messages": [msg]}}) == ["数据库查询助手"]
+    dispatches = []
+    assert extract_subagent_calls({"model": {"messages": [msg]}}, dispatches) == ["数据库查询助手"]
+    assert dispatches == [{"subagent": "数据库查询助手", "description": "查库存"}]
     assert extract_subagent_calls({"tools": {"messages": [msg]}}) == []
     assert extract_subagent_calls({"model": None}) == []
 

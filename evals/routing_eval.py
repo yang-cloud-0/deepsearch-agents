@@ -28,6 +28,7 @@ import argparse
 import asyncio
 import json
 import math
+import os
 import sys
 import time
 from collections import Counter
@@ -48,6 +49,7 @@ class RoutingResult:
     called: list[str] = field(default_factory=list)  # 按调用顺序，可重复
     error: str = ""
     seconds: float = 0.0
+    dispatches: list[dict[str, str]] = field(default_factory=list)
 
     @property
     def called_set(self) -> set[str]:
@@ -75,7 +77,9 @@ def load_questions(only: list[str] | None = None) -> list[dict]:
     return [q for q in qs if not only or q["id"] in only]
 
 
-def extract_subagent_calls(chunk: dict) -> list[str]:
+def extract_subagent_calls(
+    chunk: dict, dispatches: list[dict[str, str]] | None = None
+) -> list[str]:
     """从 DeepAgents 的 astream 片段里取出主智能体本步派发的子智能体名。
     DeepAgents 派发子智能体时，主模型会产生名为 task 的工具调用，args 里有 subagent_type。"""
     names = []
@@ -88,7 +92,14 @@ def extract_subagent_calls(chunk: dict) -> list[str]:
         last = messages[-1]
         for tc in getattr(last, "tool_calls", None) or []:
             if tc.get("name") == "task":
-                names.append(tc.get("args", {}).get("subagent_type", "?"))
+                args = tc.get("args", {})
+                name = args.get("subagent_type", "?")
+                names.append(name)
+                if dispatches is not None:
+                    dispatches.append({
+                        "subagent": name,
+                        "description": args.get("description", ""),
+                    })
     return names
 
 
@@ -185,7 +196,7 @@ async def run_one(agent, q: dict, recursion_limit: int, timeout: float) -> Routi
                 config={"recursion_limit": recursion_limit},
                 stream_mode="updates",
             ):
-                r.called += extract_subagent_calls(chunk)
+                r.called += extract_subagent_calls(chunk, r.dispatches)
     except Exception as e:  # 单题失败不影响整轮评测
         r.error = type(e).__name__
     r.seconds = round(time.monotonic() - t0, 1)
@@ -211,7 +222,11 @@ async def main_async(args) -> int:
     valid = summary["errors"] == 0
     out.write_text(json.dumps({
         "tag": args.tag, "date": time.strftime("%Y-%m-%d %H:%M"), "valid": valid,
-        "settings": {"recursion_limit": args.recursion_limit, "timeout_seconds": args.timeout},
+        "settings": {
+            "model": os.getenv("LLM_QWEN_MAX"),
+            "recursion_limit": args.recursion_limit,
+            "timeout_seconds": args.timeout,
+        },
         "summary": summary,
         "results": [asdict(r) | {"exact": r.exact, "extra": r.extra, "missing": r.missing} for r in results],
     }, ensure_ascii=False, indent=2), encoding="utf-8")
